@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.12.2
+
+- While a `PlaywrightTap` syncs, `sys.stdout` goes to stderr and Singer messages go to the real stdout
+  (`GuardedSingerWriter`). A stray `print()` can no longer reach the loader, which failed on any line
+  that isn't JSON (Lighthouse, 2026-12-12: "Unable to parse: Waiting for Spider table (rate-plans)… 10s").
+  A subclass's own `sync_all` is guarded too, so its teardown (sign-out, hand-off) is covered.
+
 ## v0.12.1
 
 - Pins `playwright==1.63.0` and `patchright==1.64.4` exactly (they were floors). Playwright 1.65
