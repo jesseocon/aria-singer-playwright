@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import functools
 import random
 import sys
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar, TextIO
 
 from singer_sdk import Tap
 from singer_sdk import typing as th
+from singer_sdk.io_base import SingerWriter
 
 from singer_playwright import human
 from singer_playwright.browser import BrowserConfig, BrowserRuntime
@@ -20,13 +22,64 @@ else:
     from typing_extensions import override
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from playwright.sync_api import Page
 
 
+class GuardedSingerWriter(SingerWriter):
+    """Writes Singer messages to the stdout a sync started with, while the sync sends sys.stdout to stderr.
+
+    stdout is the loader's input: one stray print() in a tap, a library or a site helper there and the loader
+    fails on a line that isn't JSON ("Unable to parse: Waiting for Spider table (rate-plans)… 10s").
+    """
+
+    stream: TextIO | None = None
+
+    @override
+    def write_message(self, message: Any) -> None:
+        out = self.stream or sys.stdout
+        out.write(self.format_message(message) + "\n")
+        out.flush()
+
+
+def _guard_stdout(sync_all: Callable[..., Any]) -> Callable[..., Any]:
+    """Run sync_all with sys.stdout on stderr and Singer messages on the real stdout (once, at the outermost call)."""
+
+    @functools.wraps(sync_all)
+    def guarded(self: Tap, *args: Any, **kwargs: Any) -> Any:
+        writer = self.message_writer
+        if not isinstance(writer, GuardedSingerWriter) or writer.stream is not None:
+            return sync_all(self, *args, **kwargs)
+        writer.stream = sys.stdout
+        sys.stdout = sys.stderr
+        try:
+            return sync_all(self, *args, **kwargs)
+        finally:
+            sys.stdout = writer.stream
+            writer.stream = None
+
+    guarded.__stdout_guard__ = True  # type: ignore[attr-defined]
+    return guarded
+
+
 class PlaywrightTap(Tap):
-    """Base tap that launches Chromium once and validates storage_state before sync."""
+    """Base tap that launches Chromium once and validates storage_state before sync.
+
+    While it syncs, anything printed goes to stderr: only Singer messages reach stdout (GuardedSingerWriter).
+    A subclass's own sync_all is guarded too, so its teardown (sign-out, hand-off) is covered.
+    """
 
     name: ClassVar[str] = "tap-playwright"
+    message_writer_class = GuardedSingerWriter
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        own = cls.__dict__.get("sync_all")
+        if own is not None and not getattr(own, "__stdout_guard__", False):
+            cls.sync_all = _guard_stdout(own)  # type: ignore[method-assign]
+
+    sync_all = _guard_stdout(Tap.sync_all)
 
     config_jsonschema = th.PropertiesList(
         th.Property(
