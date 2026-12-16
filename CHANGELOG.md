@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.13.0
+
+- `BrowserConfig.user_agent`: the user agent every page and request of the browser sends, for a tap
+  that identifies itself (the site crawler sends its own name, so sites can see who reads them and
+  robots.txt rules for it apply). Left out, the engine's own; ignored for a login set to max stealth.
+
 ## v0.12.2
 
 - While a `PlaywrightTap` syncs, `sys.stdout` goes to stderr and Singer messages go to the real stdout

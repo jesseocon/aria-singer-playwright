@@ -65,3 +65,31 @@ def test_start_launches_browser(mock_sync_playwright: MagicMock, tmp_path: Path)
     context.close.assert_called_once()
     browser.close.assert_called_once()
     playwright.stop.assert_called_once()
+
+
+@patch("singer_playwright.browser.sync_playwright")
+def test_user_agent_goes_to_the_context(mock_sync_playwright: MagicMock) -> None:
+    playwright = MagicMock()
+    browser = MagicMock()
+    mock_sync_playwright.return_value.start.return_value = playwright
+    playwright.chromium.launch.return_value = browser
+
+    runtime = BrowserRuntime(BrowserConfig(storage_state_path=None, user_agent="ExampleBot/1.0 (+https://example.com/bot)"))
+    runtime.start()
+
+    assert browser.new_context.call_args.kwargs["user_agent"] == "ExampleBot/1.0 (+https://example.com/bot)"
+    runtime.stop()
+
+
+@patch("singer_playwright.browser.sync_playwright")
+def test_no_user_agent_keeps_the_engines(mock_sync_playwright: MagicMock) -> None:
+    playwright = MagicMock()
+    browser = MagicMock()
+    mock_sync_playwright.return_value.start.return_value = playwright
+    playwright.chromium.launch.return_value = browser
+
+    runtime = BrowserRuntime(BrowserConfig(storage_state_path=None))
+    runtime.start()
+
+    assert "user_agent" not in browser.new_context.call_args.kwargs
+    runtime.stop()

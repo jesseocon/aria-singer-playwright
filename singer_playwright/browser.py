@@ -233,6 +233,10 @@ class BrowserConfig:
     stealth: bool = False
     # Names this browser in the run's network profile (several browsers can serve one run).
     label: str = "browser"
+    # The user agent every page and request of this browser sends, for a tap that identifies
+    # itself (a site crawler with its own name). None: the engine's own. Ignored under max
+    # stealth, which keeps real Chrome's.
+    user_agent: str | None = None
 
 
 def stealth_platform() -> str:
@@ -299,6 +303,8 @@ class BrowserRuntime:
             self._playwright, headless=self._config.headless, width=width, height=height, logger=self._logger
         )
         options = context_options(width=width, height=height)
+        if self._config.user_agent and not max_stealth():
+            options["user_agent"] = self._config.user_agent
         if storage_state is not None:
             options["storage_state"] = storage_state
         self._video_dir = videos.recording_dir()
