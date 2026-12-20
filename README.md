@@ -66,6 +66,21 @@ uv run python -m singer_playwright workshop act fill --selector '#username' --va
 uv run python -m singer_playwright workshop act fill --selector '#password' --value-env TAP_PASSWORD
 ```
 
+## Catching browser errors
+
+A login set to max stealth runs on patchright, whose `Error` and `TimeoutError` are not
+Playwright's. Never catch `playwright.sync_api.Error` or `TimeoutError` in a tap; catch the
+framework's tuples, which cover both engines:
+
+```python
+from singer_playwright.errors import BROWSER_ERRORS, BROWSER_TIMEOUTS
+
+try:
+    locator.count()
+except BROWSER_ERRORS:  # e.g. the frame detached mid-redirect
+    ...
+```
+
 ## New vendor Meltano repo
 
 ```bash
