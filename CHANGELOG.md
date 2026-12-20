@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.14.0
+
+- `BROWSER_ERRORS` and `BROWSER_TIMEOUTS` (`singer_playwright.errors`, also exported at the top
+  level): the browser's `Error` and `TimeoutError` from both engines. A login set to max stealth
+  drives patchright, whose error classes are not Playwright's, so `except playwright.sync_api.Error`
+  misses them. Taps catch these tuples instead. (Hotel Effectiveness, 2026-12-20: a sign-in guard
+  for a frame detaching mid-redirect caught only Playwright's `Error`, and the run failed.)
+
 ## v0.13.0
 
 - `BrowserConfig.user_agent`: the user agent every page and request of the browser sends, for a tap
