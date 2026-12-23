@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.15.0
+
+- Challenge detection judges only the page's main-frame document. Iframe documents (lead forms,
+  widgets, ads) are never a refusal, and a reCAPTCHA or hCaptcha counts only on an interstitial
+  page (`blocks.is_interstitial`: little text, few links, no navigation, no form fields of its
+  own). Vendor challenge platforms keep their markers. A 429 counts only for the main-frame
+  document or a request to the page's own site. (UIDE crawl, 2026-12-23: a Pardot lead form in an
+  iframe loads reCAPTCHA Enterprise and was reported as a challenge, so the run was refused.)
+- Every challenged URL is reported (once per URL, not per host), with its evidence: `url`,
+  `frame_url`, `main_frame`, `status`, `vendor`, `marker`, `html` (a copy of the document) and
+  `screenshot` (the rendered page, taken on the tap's thread; the old one was taken inside the
+  response handler before the page rendered). At most 25 URLs per browser get files.
+- `BrowserConfig(challenges="quarantine")` (or `blocks.watch(..., challenges="quarantine")`) for
+  crawlers: a challenged page is a page result, reported as a `quarantined` event, not a refused
+  run. Default `"blocked"` keeps the old behaviour. Rate limits are `blocked` in both modes.
+- `BrowserRuntime.challenged(page=None)` and `take_challenges()`: whether a page was challenged,
+  with its evidence. `BrowserRuntime.blocks` is the watcher.
+- `NetworkProfile.watch(..., watch_blocks=False)` for a caller that watches the context itself.
+- `screenshots.save_html` and `screenshot(stem=)`: HTML evidence beside a screenshot.
+
 ## v0.14.0
 
 - `BROWSER_ERRORS` and `BROWSER_TIMEOUTS` (`singer_playwright.errors`, also exported at the top

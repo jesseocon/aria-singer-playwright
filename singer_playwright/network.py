@@ -57,18 +57,23 @@ class NetworkProfile:
         self._reported = False
 
     @classmethod
-    def watch(cls, context: BrowserContext, label: str, logger: logging.Logger | None = None) -> NetworkProfile | None:
+    def watch(
+        cls, context: BrowserContext, label: str, logger: logging.Logger | None = None, *, watch_blocks: bool = True
+    ) -> NetworkProfile | None:
         """A profile counting ``context``, or None when profiling is off. Either way the
-        context is watched for refusals (singer_playwright.blocks)."""
+        context is watched for refusals (singer_playwright.blocks), unless ``watch_blocks`` is
+        False because the caller watches it already (BrowserRuntime does)."""
         if not enabled():
-            blocks.watch(context, logger)
+            if watch_blocks:
+                blocks.watch(context, logger)
             return None
         profile = cls(label, logger)
-        profile.attach(context)
+        profile.attach(context, watch_blocks=watch_blocks)
         return profile
 
-    def attach(self, context: BrowserContext) -> None:
-        blocks.watch(context, self._logger)
+    def attach(self, context: BrowserContext, *, watch_blocks: bool = True) -> None:
+        if watch_blocks:
+            blocks.watch(context, self._logger)
         context.on("requestfinished", self._finished)
         context.on("requestfailed", self._failed_request)
         context.on("page", self._page)

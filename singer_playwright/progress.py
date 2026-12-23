@@ -33,7 +33,13 @@ REQUIRED: dict[str, tuple[str, ...]] = {
     "error": ("message",),
     "network": ("browser",),
     # A site refused the browser: a rate limit or a bot challenge (singer_playwright.blocks).
+    # Optional evidence: url, frame_url, main_frame, status, vendor, marker (the exact header or
+    # text that matched), screenshot and html (file names in the run's screenshot folder).
     "blocked": ("host", "reason"),
+    # A crawled page was a challenge page: a page result, not a refused run (a BlockWatch with
+    # challenges="quarantine"). reason is "challenge"; optional: host, vendor, status, frame_url,
+    # main_frame, marker, screenshot, html, message.
+    "quarantined": ("url", "reason"),
 }
 
 

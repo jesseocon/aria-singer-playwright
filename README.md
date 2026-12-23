@@ -81,6 +81,57 @@ except BROWSER_ERRORS:  # e.g. the frame detached mid-redirect
     ...
 ```
 
+## Refusals: rate limits and bot challenges
+
+Every browser `BrowserRuntime` opens is watched (`singer_playwright.blocks`). What counts:
+
+- **Challenge**: the page's **main-frame** document is a challenge page. Vendor challenge
+  platforms (Cloudflare, DataDome, PerimeterX, Imperva, Akamai) by their headers or markers. A
+  reCAPTCHA or hCaptcha counts only when the page is an interstitial (`blocks.is_interstitial`):
+  at most 1,500 characters of visible text, at most 5 links and no `<nav>`, and no form fields
+  of its own (text, email, select, textarea) beside the captcha's. Iframe documents (lead
+  forms, widgets, ads) never count, so a page with a captcha on an embedded form is a normal
+  page: no event, no screenshot.
+- **Rate limit**: a 429 on the main-frame document or on a request to the page's own site
+  (www.example.com and api.example.com are one site; third-party assets and trackers are not).
+
+Each challenged URL is reported once, with its evidence: `url` (the page's main-frame URL),
+`frame_url`, `main_frame`, `status`, `vendor`, `marker` (the exact header or text that
+matched), `html` (a copy of the matched document) and `screenshot` (the rendered page); a rate
+limit also carries `request_url`. `html` and `screenshot` are file names in the run's
+screenshot folder (`ARIA_SCREENSHOT_DIR`), sharing a stem. At most 25 URLs per browser get
+files; past that the event's message says the limit was reached.
+
+What a challenge is depends on the tap:
+
+```python
+from singer_playwright.browser import BrowserConfig, BrowserRuntime
+
+# Login scrapers (default): a challenge is a refused run. Events are `blocked`; aria-runner
+# cools the login down.
+BrowserConfig(challenges="blocked")
+
+# Crawlers: a challenged page is a page result, not a refused run. Events are `quarantined`
+# (url, reason="challenge", host, vendor, status, screenshot, message, plus the evidence above).
+# Rate limits stay `blocked` in both modes.
+runtime = BrowserRuntime(BrowserConfig(challenges="quarantine", user_agent=ua))
+runtime.start()
+response = runtime.page.goto(url)
+challenge = runtime.challenged()  # or runtime.challenged(page) for another page
+if challenge is not None:
+    # {"url", "frame_url", "main_frame", "host", "reason", "status", "vendor", "marker",
+    #  "screenshot", "html", ...}
+    record_quarantined_page(url, challenge)
+```
+
+`runtime.challenged(page=None) -> dict | None` is the challenge the page shows now (reset by its
+next main-frame navigation). `runtime.take_challenges() -> list[dict]` returns every challenge
+since the last call, once each. Both wait briefly for the page's checks to finish and take the
+screenshot: the browser's event handlers can't take one, so call `challenged()` right after each
+navigation. A page that navigates on first is reported without a screenshot (its HTML is kept);
+`runtime.stop()` reports anything still waiting. The watcher itself is `runtime.blocks`
+(`blocks.watch(context, logger, challenges=...)` for a context a tap opens on its own).
+
 ## New vendor Meltano repo
 
 ```bash
