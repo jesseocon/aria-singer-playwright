@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verify you are human</title>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<style>body{font-family:sans-serif;margin:4em auto;max-width:36em}</style>
+</head>
+<body>
+<!-- Shaped like Google's /sorry page and the reCAPTCHA gates sites put in front of crawlers:
+     a short notice, the captcha widget and nothing of the site itself. -->
+<h1>One more step</h1>
+<p>Our systems have detected unusual traffic from your computer network. Please confirm that you
+are a person and not a robot to continue.</p>
+<form id="captcha-form" action="/verify" method="post">
+  <div class="g-recaptcha" data-sitekey="6LfwuyUTAAAAAOAmoS0fdqijC2PbbdH4kjq62Y1b" data-callback="submitCallback"></div>
+  <input type="hidden" name="continue" value="https://www.example.org/programs/">
+</form>
+<p><a href="https://www.example.org/help/unusual-traffic">Why did this happen?</a></p>
+</body>
+</html>

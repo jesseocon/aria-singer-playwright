@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<base href="" >
+		<meta charset="utf-8"/>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+		<meta name="description" content=""/>
+		<title></title>
+
+ 
+  
+<script>
+
+
+    function getParam(p) {
+        var match = RegExp('[?&]' + p + '=([^&]*)').exec(window.location.search);
+        return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
+    }
+
+    function getExpiryRecord(value) {
+        var expiryPeriod = 90 * 24 * 60 * 60 * 1000;
+
+        var expiryDate = new Date().getTime() + expiryPeriod;
+        return {
+            value: value,
+            expiryDate: expiryDate
+        };
+    }
+
+    function addGclid() {
+        var gclidParam = getParam('gclid');
+        var gclidFormFields = ['gclid_field', '455762_454671pi_455762_454671'];
+        var gclidRecord = null;
+        var currGclidFormField;
+
+        var gclsrcParam = getParam('gclsrc');
+        var isGclsrcValid = !gclsrcParam || gclsrcParam.indexOf('aw') !== -1;
+
+        gclidFormFields.forEach(function (field) {
+            if (document.getElementById(field)) {
+                currGclidFormField = document.getElementById(field);
+            }
+
+        });
+
+        if (gclidParam && isGclsrcValid) {
+            gclidRecord = getExpiryRecord(gclidParam);
+            localStorage.setItem('gclid', JSON.stringify(gclidRecord));
+        }
+
+        var gclid = gclidRecord || JSON.parse(localStorage.getItem('gclid'));
+        var isGclidValid = gclid && new Date().getTime() < gclid.expiryDate;
+
+        if (currGclidFormField && isGclidValid) {
+            currGclidFormField.value = gclid.value;
+        }
+
+        if (isGclidValid && document.querySelector('.GCLID input')) {
+            document.querySelector('.GCLID input').value = gclid.value;
+
+        }
+
+        var addGclidToIframe = (function () {
+            var iframes = document.getElementsByTagName("iframe");
+            Object.keys(iframes).forEach(function (key) {
+                if (isGclidValid) {
+                    iframes[key].src = iframes[key].src + ((iframes[key].src.indexOf('?') != -1) ? '&' : '?') + "gclid=" + gclid.value;
+                }
+            });
+        })();
+
+    }
+
+    var g_controller = 0;
+    var myInterval = setInterval(function () {
+        g_controller++;
+        var gclidField = document.querySelector('p[class*="GCLID"] input');
+        addGclid();
+        if (gclidField && gclidField.value) {
+            console.log("Gclid Addded");
+            clearInterval(myInterval);
+        } else if (!gclidField.value) {
+            window.parent.postMessage('addGclid', '*')
+
+        } else if (g_controller > 30) {
+            clearInterval(myInterval);
+
+        }
+
+    }, 1000)
+
+</script>
+		
+		
+
+	<link rel="stylesheet" type="text/css" href="https://go.uide.edu.ec/css/form.css?ver=2021-09-20" />
+<script type="text/javascript" src="https://go.uide.edu.ec/js/piUtils.js?ver=2021-09-20"></script><script type="text/javascript">
+piAId = '456762';
+piCId = '170497';
+piHostname = 'pi.pardot.com';
+if(!window['pi']) { window['pi'] = {}; } pi = window['pi']; if(!pi['tracker']) { pi['tracker'] = {}; } pi.tracker.pi_form = true;
+(function() {
+	function async_load(){
+		var s = document.createElement('script'); s.type = 'text/javascript';
+		s.src = ('https:' == document.location.protocol ? 'https://pi' : 'http://cdn') + '.pardot.com/pd.js';
+		var c = document.getElementsByTagName('script')[0]; c.parentNode.insertBefore(s, c);
+	}
+	if(window.attachEvent) { window.attachEvent('onload', async_load); }
+	else { window.addEventListener('load', async_load, false); }
+})();
+</script></head>
+	<body>
+		<style>
+.field-label{
+    color:#666 !important;
+}
+
+p.pd-text label, p.pd-select label, p.pd-textarea label {display:none !important;}
+</style>
+<style type="text/css"> 
+
+
+form.form input.text, form.form textarea.standard, form.form select, form.form input.date { 
+   background-color:#FFFFFF;
+   border:solid 1px #7D7D7D;
+   font-size:16px;
+   color:#7D7D7D;
+   -moz-border-radius:0px;
+   -webkit-border-radius:0px;
+   border-radius:10px;
+   padding-top:11px;
+   padding-bottom:11px;
+   padding-left:5px;
+   padding-right:5px;
+    width: 500px;
+}
+
+form.form p label {
+   font-size:13px;
+   color:#666;
+   font-weight:normal;
+   padding-top:0px;
+   padding-bottom:3px;
+    width: 250px;
+    text-align: left;
+    display: contents;
+}
+
+form.form p.submit_ug_o_sistemas_inf input {
+   background-color:#eaaa00;
+   border:solid 1px #eaaa00;
+   font-size:16px;
+   color:#000000;
+   font-weight:bold;
+   padding-top:15px;
+   padding-bottom:15px;
+   padding-right:38px;
+   padding-left:38px;
+   -moz-border-radius:0px;
+   -webkit-border-radius:0px;
+   border-radius:100px;
+}
+form.form p.submit_ug_o_sistemas_inf {
+   margin-top:10px;
+   margin-bottom:0px;
+   text-align:center;
+   margin-left:-37%;
+}
+
+
+	
+
+form.form p.required label, form.form span.required label {
+    font-weight:normal;
+    color:#666 !important;
+}
+form.form p span.description {
+    clear: both;
+    
+    margin-left: 3px;
+      width: 450px;
+    text-align: justify;
+    color:#666 !important;
+}
+
+span.description{
+    color:#666 !important;
+}
+
+
+@media (max-width: 450px){
+			.input_confirmacion{
+				margin-left: -60% !important ;
+			}
+			.autorizacion_datos{
+				margin-left: -20% !important;
+			}
+			.form.form input{
+				width: 200px !important;
+				height: 12px !important;
+			
+			}
+			.select{
+				width: 220px !important;
+			}
+			.formContainer{
+				height: 417px !important;
+			}
+			.inline{
+				margin-left: -192px !important;
+			}
+			p.submit_ug_o_sistemas_inf {
+                   height: 50px !important;
+                     border-radius:200px;
+            }
+
+			form.form p.submit_ug_o_sistemas_inf input {
+				background-color: #eaaa00;
+				border: solid 1px #eaaa00;
+				font-size: 13px;
+				color: #000000;
+				font-weight: bold;
+				padding-top: 10px !important;
+				padding-bottom: 10px !important;
+				padding-right: 30px !important;
+				padding-left: 30px !important;
+				-moz-border-radius: 0px;
+				-webkit-border-radius: 0px;
+				border-radius: 100px !important;
+				width: 200px !important;
+				margin-left: 14% !important;
+			    margin: 1px 1px; !important;
+				}
+				
+				form.form p.submit_ug_o_sistemas_inf input {
+
+    height: 50px !important;
+}
+			
+			form.form p span.description {
+    clear: both;
+    display: block;
+    margin-left: 3px;
+    width: 200px !important;
+    text-align: justify;
+    line-height: 0.9em;
+    font-size: 11px;
+    color:#666 !important;
+    
+}
+
+
+input[type="checkbox" i] {
+   text-align:left;
+   margin-left: -33px;
+}
+
+
+
+
+ </style>
+
+<form accept-charset="UTF-8" method="post" action="https://go.uide.edu.ec/l/455762/2023-03-15/8c1nxm" class="form" id="pardot-form">
+
+<style type="text/css">
+form.form p label { font-size: 12pt; }
+form.form .pd-checkbox .value span { display: block !important; }
+</style>
+
+
+
+
+
+	
+		
+		
+		
+		<div class="col">
+			<p class="form-field  Escoge_tu_Programa_Nuevo pd-select required    ">
+				
+					<label class="field-label" for="455762_481773pi_455762_481773">Escoge una carrera</label>
+				
+				
+				<select name="455762_481773pi_455762_481773" id="455762_481773pi_455762_481773" class="select" onchange=""><option value="" selected="selected"></option>
+<option value="4982553">Maestr&iacute;a en Educaci&oacute;n, menci&oacute;n en Gesti&oacute;n del Aprendizaje mediado por TIC</option>
+<option value="4982556">Maestr&iacute;a en Psicopedagog&iacute;a&nbsp;</option>
+<option value="4982559">Maestr&iacute;a en Liderazgo Educativo</option>
+</select>
+				
+			</p>
+			<div id="error_for_455762_481773pi_455762_481773" style="display:none"></div>
+			
+		</div>
+		
+		<div class="col">
+			<p class="form-field  first_name pd-text required    ">
+				
+					<label class="field-label" for="455762_481776pi_455762_481776">Nombres</label>
+				
+				
+				<input type="text" name="455762_481776pi_455762_481776" id="455762_481776pi_455762_481776" value="" class="text" size="30" maxlength="40" onchange="" onfocus="" />
+				
+			</p>
+			<div id="error_for_455762_481776pi_455762_481776" style="display:none"></div>
+			
+		</div>
+		
+		<div class="col">
+			<p class="form-field  last_name pd-text required    ">
+				
+					<label class="field-label" for="455762_481779pi_455762_481779">Apellidos</label>
+				
+				
+				<input type="text" name="455762_481779pi_455762_481779" id="455762_481779pi_455762_481779" value="" class="text" size="30" maxlength="80" onchange="" onfocus="" />
+				
+			</p>
+			<div id="error_for_455762_481779pi_455762_481779" style="display:none"></div>
+			
+		</div>
+		
+		<div class="col">
+			<p class="form-field  email pd-text required    ">
+				
+					<label class="field-label" for="455762_481782pi_455762_481782">Email</label>
+				
+				
+				<input type="text" name="455762_481782pi_455762_481782" id="455762_481782pi_455762_481782" value="" class="text" size="30" maxlength="255" onchange="" onfocus="" />
+				
+			</p>
+			<div id="error_for_455762_481782pi_455762_481782" style="display:none"></div>
+			
+		</div>
+		
+		<div class="col">
+			<p class="form-field  phone pd-text required    ">
+				
+					<label class="field-label" for="455762_481785pi_455762_481785">Celular</label>
+				
+				
+				<input type="text" name="455762_481785pi_455762_481785" id="455762_481785pi_455762_481785" value="" class="text" size="30" maxlength="40" onchange="" onfocus="" />
+				
+			</p>
+			<div id="error_for_455762_481785pi_455762_481785" style="display:none"></div>
+			
+		</div>
+		
+		<div class="col">
+			<p class="form-field  Tel_fono_Casa pd-text required    ">
+				
+					<label class="field-label" for="455762_481788pi_455762_481788">Teléfono casa o representante</label>
+				
+				
+				<input type="text" name="455762_481788pi_455762_481788" id="455762_481788pi_455762_481788" value="" class="text" size="30" maxlength="65535" onchange="" onfocus="" />
+				
+			</p>
+			<div id="error_for_455762_481788pi_455762_481788" style="display:none"></div>
+			
+		</div>
+		
+		<div class="col">
+			<p class="form-field  GCLID pd-hidden  hidden   ">
+				
+				
+				<input type="hidden" name="455762_481791pi_455762_481791" id="455762_481791pi_455762_481791" value="" />
+				
+			</p>
+			<div id="error_for_455762_481791pi_455762_481791" style="display:none"></div>
+			
+		</div>
+		
+		<div class="col">
+			<p class="form-field  Autorizaci_n_de_datos pd-checkbox required    ">
+				
+					<label class="field-label" for="455762_481794pi_455762_481794">Autorización de Datos</label>
+				
+				
+				<span class="value"><span><input type="checkbox" name="455762_481794pi_455762_481794_4982541" id="455762_481794pi_455762_481794_4982541" value="4982541" onchange="" /><label class="inline" for="455762_481794pi_455762_481794_4982541">Sí</label></span></span>
+				
+					<span class="description">*Autorizo a la Universidad Internacional del Ecuador (UIDE) a verificar la autenticidad de la información proporcionada y utilizarla para fines académicos, administrativos y con terceros. Entiendo que mis datos serán tratados conforme a la Política de <a href="https://www.uide.edu.ec/politica-de-privacidad/" target="_blank" rel="noopener noreferrer">Privacidad de la UIDE</a> y que tengo derecho a solicitar acceso, rectificación o eliminación de mis datos en cualquier momento, escribiendo al correo: <a href="mailto:protecciondatospersonales@uide.edu.ec">protecciondatospersonales@uide.edu.ec</a></span>
+				
+			</p>
+			<div id="error_for_455762_481794pi_455762_481794" style="display:none"></div>
+			
+		</div>
+		
+		<div class="col">
+			<p class="form-field %%form-field-css-classes%% pd-captcha required hidden   %%form-field-dependency-css%%">
+				
+				
+				<style>
+	/* W-21959565: Shrink-wrap to Google's injected 304px widget so text-align:right below anchors to widget edge (no hardcoded width). */
+	.pardot-recaptcha-wrapper { display: inline-block; }
+	/*
+	 * W-21959565: padding-right:4px = optical inset. Google's reCAPTCHA iframe is 304px wide, but the
+	 * visible rounded border/shadow sits ~2-4px inside that box. Without this padding, the
+	 * trailing "s" in "Terms" renders flush with the iframe outer edge and visually overshoots
+	 * the widget's rounded corner. 4px aligns text with the visible boundary.
+	 */
+	.pardot-recaptcha-disclosure { text-align: right; font-size: 10px; color: #555; margin-top: 4px; padding-right: 4px; }
+	.pardot-recaptcha-disclosure a { color: #555; text-decoration: none; }
+	.pardot-recaptcha-disclosure a:hover { text-decoration: underline; }
+</style>
+<div class="pardot-recaptcha-wrapper">
+	<div class="g-recaptcha" data-sitekey="6LdeKFcdAAAAAA8ieqIc8bHuW-X3fbCAl09z_wJd"></div>
+	<div class="pardot-recaptcha-disclosure"><a href="https://www.salesforce.com/company/legal/privacy/#privacy-statement" target="_blank" rel="noopener noreferrer">Privacy</a> - <a href="https://www.salesforce.com/company/legal/sfdc-website-terms-of-service/" target="_blank" rel="noopener noreferrer">Terms</a></div>
+</div>
+<script type="text/javascript" src="https://www.google.com/recaptcha/enterprise.js">
+</script>
+
+				
+			</p>
+			<div id="error_for_Recaptchapi_Recaptcha" style="display:none"></div>
+			
+		</div>
+		
+		
+		
+	<p style="position:absolute; width:190px; left:-9999px; top: -9999px;visibility:hidden;">
+		<label for="pi_extra_field">Comments</label>
+		<input type="text" name="pi_extra_field" id="pi_extra_field"/>
+	</p>
+		
+		
+		<!-- forces IE5-8 to correctly submit UTF8 content  -->
+		<input name="_utf8" type="hidden" value="&#9731;" />
+		
+		<p class="submit_ug_o_sistemas_inf">
+			<input type="submit" accesskey="s" value="Solicitar Información" />
+		</p>
+	
+	
+
+
+<script type="text/javascript">
+//<![CDATA[
+
+	var anchors = document.getElementsByTagName("a");
+	for (var i=0; i<anchors.length; i++) {
+		var anchor = anchors[i];
+		if(anchor.getAttribute("href")&&!anchor.getAttribute("target")) {
+			anchor.target = "_top";
+		}
+	}
+		
+//]]>
+</script>
+<input type="hidden" name="hiddenDependentFields" id="hiddenDependentFields" value="" /></form>
+
+<script>
+var labels = document.querySelectorAll("p.pd-text label, p.pd-select label, p.pd-textarea label");
+var i = labels.length;
+while (i--) {
+	var label = labels.item(i);
+	var text = label.textContent;
+	label.parentNode.classList.contains("required") && (text += " *");
+	var nextElement = label.nextElementSibling;
+	if (nextElement) {
+		if (nextElement.tagName == 'SELECT') {
+			nextElement.options[0].text = text;
+		} else {
+			nextElement.setAttribute("placeholder", text);
+		}
+		label.parentNode.removeChild(label);
+	}
+}
+</script>
+<script type="text/javascript">(function(){ pardot.$(document).ready(function(){ (function() {
+	var $ = window.pardot.$;
+	window.pardot.FormDependencyMap = [];
+
+	$('.form-field-primary input, .form-field-primary select').each(function(index, input) {
+		$(input).on('change', window.piAjax.checkForDependentField);
+		window.piAjax.checkForDependentField.call(input);
+	});
+})(); });})();</script>
+	</body>
+</html>

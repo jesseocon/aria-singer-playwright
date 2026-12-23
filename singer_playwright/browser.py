@@ -17,7 +17,7 @@ from urllib.parse import unquote, urlsplit
 
 from playwright.sync_api import Browser, BrowserContext, Page, sync_playwright
 
-from singer_playwright import network, progress, videos
+from singer_playwright import blocks, network, progress, videos
 from singer_playwright.errors import ProxyMismatch, ProxyUnavailable
 
 if TYPE_CHECKING:
@@ -237,6 +237,11 @@ class BrowserConfig:
     # itself (a site crawler with its own name). None: the engine's own. Ignored under max
     # stealth, which keeps real Chrome's.
     user_agent: str | None = None
+    # What a bot-challenge page is (singer_playwright.blocks). "blocked" (default, for login
+    # scrapers): a refused run, the login cools down. "quarantine" (for crawlers): a page result,
+    # reported as a "quarantined" event; ask BrowserRuntime.challenged(page) per page. Rate
+    # limits (429) are "blocked" either way.
+    challenges: str = blocks.BLOCKED
 
 
 def stealth_platform() -> str:
@@ -264,6 +269,7 @@ class BrowserRuntime:
         # Set when the run asked for a video (aria-runner's ARIA_RECORD_VIDEO).
         self._video_dir: Path | None = None
         self._network: network.NetworkProfile | None = None
+        self._blocks: blocks.BlockWatch | None = None
         self._playwright: Playwright | None = None
         self._browser: Browser | None = None
         self._context: BrowserContext | None = None
@@ -283,7 +289,26 @@ class BrowserRuntime:
             raise RuntimeError(msg)
         return self._page
 
+    @property
+    def blocks(self) -> blocks.BlockWatch:
+        """The refusal watcher on this browser's context (singer_playwright.blocks)."""
+        if self._blocks is None:
+            msg = "BrowserRuntime.start() must be called before accessing blocks"
+            raise RuntimeError(msg)
+        return self._blocks
+
+    def challenged(self, page: Page | None = None) -> dict[str, object] | None:
+        """The bot challenge ``page`` (default: this runtime's page) shows now, or None: url,
+        frame_url, main_frame, host, reason, status, vendor, marker, screenshot, html. Call it
+        after each navigation: it takes the challenged page's screenshot."""
+        return self.blocks.challenged(page or self.page)
+
+    def take_challenges(self) -> list[dict[str, object]]:
+        """Challenges seen since the last call, oldest first; each returned once."""
+        return self.blocks.take_challenges()
+
     def start(self) -> None:
+        blocks.BlockWatch(challenges=self._config.challenges)  # an unknown mode fails before Chrome starts
         storage_state: str | None = None
         if self._config.storage_state_path:
             path = Path(self._config.storage_state_path).expanduser()
@@ -312,11 +337,15 @@ class BrowserRuntime:
             options["record_video_dir"] = str(self._video_dir)
             options["record_video_size"] = videos.SIZE
         self._context = self._browser.new_context(**options)
-        self._network = network.NetworkProfile.watch(self._context, self._config.label, self._logger)
+        self._blocks = blocks.watch(self._context, self._logger, challenges=self._config.challenges)
+        self._network = network.NetworkProfile.watch(self._context, self._config.label, self._logger, watch_blocks=False)
         self._page = self._context.new_page()
 
     def stop(self) -> None:
         recordings: list[Path] = []
+        if self._blocks is not None:
+            # Refusals still waiting for their page to render are reported while it is open.
+            self._blocks.flush()
         if self._context is not None:
             if self._video_dir is not None:
                 recordings = self._recordings()
